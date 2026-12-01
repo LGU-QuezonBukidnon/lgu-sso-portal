@@ -20,13 +20,15 @@ export const employeeApi = {
     page: number = 1,
     perPage: number = 15,
     search?: string,
-    status?: "active" | "inactive"
+    status?: "active" | "inactive",
+    officeId?: number
   ): Promise<PaginatedResponse<Employee>> {
     return apiClient.get<PaginatedResponse<Employee>>("/employees", {
       page,
       per_page: perPage,
       search,
       status,
+      office_id: officeId,
     });
   },
 

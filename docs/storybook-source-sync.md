@@ -64,3 +64,7 @@ Public Index registration extends the existing employee form. The canonical layo
 - `packages/lgu-portal-ui/src/registration.css` SHA-256: `993de23ffcd201d4d89c716758b31e534f8413305e74bf6a26dcd9a8b642cbee`
 
 Stories: `Pages/Self registration` includes default/mobile, loading, unavailable/retry, empty choices, validation, pending and created states. Catalog records are fictional. Personal/address fields are visual fixtures; consuming Portal validation and geography use the shared EmployeeForm. Open registration implies no identity or employment verification. Backend role assignment is authoritative. This sync is local and does not claim staging or production deployment.
+
+## Employee office filter — 2026-12-01
+
+The Employees table uses the searchable office selection from the [LGU Portal Administration story](https://github.com/JSON-FX/storybook-hub/blob/e7de3e85caa42191cbd31839dd6ad0373760f328/projects/lgu-portal/src/admin.stories.tsx). The portal keeps its existing Radix picker and requests matching employee records before pagination. The story uses synthetic records.
