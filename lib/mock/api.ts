@@ -16,6 +16,7 @@ import {
   AuditLog,
   AuthUser,
   Location,
+  ManagedOffice,
   Office,
   Position,
   CreateEmployeeData,
@@ -235,7 +236,8 @@ export const mockEmployeeApi = {
     page: number = 1,
     perPage: number = 15,
     search?: string,
-    status?: "active" | "inactive"
+    status?: "active" | "inactive",
+    officeId?: number
   ): Promise<PaginatedResponse<Employee>> {
     await delay(400);
 
@@ -254,6 +256,10 @@ export const mockEmployeeApi = {
     // Apply status filter
     if (status) {
       filtered = filtered.filter((e) => (status === "active" ? e.is_active : !e.is_active));
+    }
+
+    if (officeId !== undefined) {
+      filtered = filtered.filter((employee) => employee.office?.id === officeId);
     }
 
     // Calculate pagination
@@ -763,6 +769,11 @@ export const mockLocationApi = {
 // ============================================
 
 export const mockOfficeApi = {
+  async listAll(): Promise<{ data: ManagedOffice[] }> {
+    const { data } = await mockOfficeApi.list();
+    return { data: data.map((office) => ({ ...office, is_active: true })) };
+  },
+
   async list(): Promise<{ data: Office[] }> {
     await delay(200);
     return { data: mockOffices };
