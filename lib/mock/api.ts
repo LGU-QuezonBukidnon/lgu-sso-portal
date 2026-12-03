@@ -132,7 +132,7 @@ export const mockAuthApi = {
     const employee: Employee = {
       uuid: `emp-${generateUUID()}`, first_name, middle_name: middle_name || null, last_name,
       suffix: data.suffix || null, full_name: [first_name, middle_name, last_name].filter(Boolean).join(" "),
-      initials: [first_name[0], last_name[0]].join("."), birthday: data.birthday, age: 26,
+      initials: [first_name[0], last_name[0]].join("."), birthday: data.birthday ?? null, age: data.birthday ? 26 : null,
       civil_status: data.civil_status, email: data.email, username, must_change_password: false,
       is_active: true, nationality: data.nationality, residence: data.residence || null,
       block_number: data.block_number || null, building_floor: data.building_floor || null,

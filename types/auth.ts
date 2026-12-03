@@ -18,7 +18,8 @@ export interface RegistrationOptions {
   positions: Position[];
 }
 
-export interface RegisterData extends Omit<CreateEmployeeData, "password" | "email" | "date_terminated" | "date_employed"> {
+export interface RegisterData extends Omit<CreateEmployeeData, "password" | "email" | "date_terminated" | "date_employed" | "birthday"> {
+  birthday?: string;
   email: string;
   password: string;
   password_confirmation: string;

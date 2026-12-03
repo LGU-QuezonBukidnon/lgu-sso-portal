@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { format, isValid, parseISO } from "date-fns";
 import { CalendarIcon, Check, ChevronsUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 export type PortalOption = { value: string; label: string; disabled?: boolean };
 
-export function PortalSelect({ id, label, value, onValueChange, options, placeholder = "Select an option", disabled, searchable = false, required, invalid, describedBy }: {
+export function PortalSelect({ id, label, value, onValueChange, options, placeholder = "Select an option", disabled, searchable = false, searchPlaceholder, searchFilter, required, invalid, describedBy }: {
   id?: string;
   label: string;
   value: string;
@@ -21,14 +21,26 @@ export function PortalSelect({ id, label, value, onValueChange, options, placeho
   placeholder?: string;
   disabled?: boolean;
   searchable?: boolean;
+  searchPlaceholder?: string;
+  searchFilter?: ComponentProps<typeof Command>["filter"];
   required?: boolean;
   invalid?: boolean;
   describedBy?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const searchInput = useRef<HTMLInputElement>(null);
+  // The popup can stay mounted during its exit animation.
+  useEffect(() => {
+    if (open) searchInput.current?.focus();
+  }, [open]);
+  const changeOpen = (next: boolean) => {
+    if (!next) setSearch("");
+    setOpen(next);
+  };
   if (searchable || options.length > 8) {
     return (
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={changeOpen}>
         <PopoverTrigger asChild>
           <Button id={id} type="button" variant="outline" role="combobox" aria-label={label} aria-expanded={open} aria-required={required} aria-invalid={invalid} aria-describedby={describedBy} disabled={disabled} className="min-h-11 w-full justify-between text-left font-normal aria-invalid:border-destructive">
             <span className="truncate">{options.find((option) => option.value === value)?.label || placeholder}</span>
@@ -36,13 +48,13 @@ export function PortalSelect({ id, label, value, onValueChange, options, placeho
           </Button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] max-h-[var(--radix-popover-content-available-height)] p-0">
-          <Command>
-            <CommandInput placeholder={`Search ${label.toLowerCase()}...`} aria-label={`Search ${label.toLowerCase()}`} />
+          <Command filter={searchFilter}>
+            <CommandInput ref={searchInput} value={search} onValueChange={setSearch} placeholder={searchPlaceholder ?? `Search ${label.toLowerCase()}...`} aria-label={`Search ${label.toLowerCase()}`} />
             <CommandList>
               <CommandEmpty>No matches found.</CommandEmpty>
               <CommandGroup>
                 {options.map((option) => (
-                  <CommandItem key={option.value} value={`${option.label} ${option.value}`} disabled={option.disabled} onSelect={() => { onValueChange(option.value); setOpen(false); }}>
+                  <CommandItem key={option.value} value={`${option.label} ${option.value}`} disabled={option.disabled} onSelect={() => { onValueChange(option.value); changeOpen(false); }}>
                     <Check className={cn("mr-2 size-4", value === option.value ? "opacity-100" : "opacity-0")} aria-hidden="true" />
                     <span className="min-w-0 flex-1 whitespace-normal break-words">{option.label}</span>
                   </CommandItem>
@@ -106,7 +118,18 @@ export function PortalDatePicker({ id, label, value, onValueChange, disabled, mi
       <PopoverContent align="start" aria-label={`${label} calendar`} className="w-[320px] max-w-[calc(100vw-2rem)] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto p-0">
         <div className="grid grid-cols-2 gap-2 px-3 pt-3">
           <PortalSelect label={`${label} month`} value={String(month.getMonth())} options={Array.from({ length: 12 }, (_, i) => ({ value: String(i), label: format(new Date(2026, i, 1), "MMMM") }))} onValueChange={(next) => setMonth(new Date(month.getFullYear(), Number(next), 1))} />
-          <PortalSelect label={`${label} year`} searchable value={String(month.getFullYear())} options={Array.from({ length: Math.max(0, endYear - startYear + 1) }, (_, i) => ({ value: String(startYear + i), label: String(startYear + i) }))} onValueChange={(next) => setMonth(new Date(Number(next), month.getMonth(), 1))} />
+          <PortalSelect
+            label={`${label} year`}
+            searchable
+            searchPlaceholder="Search year..."
+            searchFilter={(value, search) => value.startsWith(search.trim()) ? 1 : 0}
+            value={String(month.getFullYear())}
+            options={Array.from({ length: Math.max(0, endYear - startYear + 1) }, (_, i) => {
+              const year = String(endYear - i);
+              return { value: year, label: year };
+            })}
+            onValueChange={(next) => setMonth(new Date(Number(next), month.getMonth(), 1))}
+          />
         </div>
         <Calendar className="w-full [--cell-size:2.5rem]" classNames={{ root: "w-full" }} mode="single" month={month} onMonthChange={setMonth} selected={selected} onSelect={change} disabled={[...(minDate ? [{ before: minDate }] : []), ...(maxDate ? [{ after: maxDate }] : [])]} startMonth={new Date(startYear, 0)} endMonth={new Date(endYear, 11)} autoFocus />
         <div className="flex justify-end border-t p-2"><Button type="button" variant="ghost" size="sm" disabled={!selected} onClick={() => change(undefined)}>Clear date</Button></div>

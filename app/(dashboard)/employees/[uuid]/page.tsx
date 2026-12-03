@@ -32,7 +32,7 @@ export default function EmployeeDetailPage() {
   }, [uuid]);
   useEffect(() => { void Promise.resolve().then(load); }, [load]);
   const save = async (values: EmployeeFormValues) => {
-    const response = await api.employees.update(uuid, values);
+    const response = await api.employees.update(uuid, { ...values, birthday: values.birthday || undefined });
     setEmployee(response.data);
     toast.success("Employee record saved.");
   };

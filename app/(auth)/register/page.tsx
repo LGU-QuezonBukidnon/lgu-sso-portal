@@ -37,9 +37,9 @@ export default function RegisterPage() {
 
   const register = async (values: EmployeeFormValues) => {
     // The public contract excludes administrator-only fields.
-    const { is_active: _status, date_terminated: _termination, date_employed: _employment, password: _password, ...details } = values;
+    const { is_active: _status, date_terminated: _termination, date_employed: _employment, password: _password, birthday, ...details } = values;
     void _status; void _termination; void _employment; void _password;
-    const response = await api.auth.register({ ...details, email: values.email!.trim(), password, password_confirmation: confirmation, applications: selected });
+    const response = await api.auth.register({ ...details, birthday: birthday || undefined, email: values.email!.trim(), password, password_confirmation: confirmation, applications: selected });
     setPassword(""); setConfirmation(""); setResult(response);
   };
 
