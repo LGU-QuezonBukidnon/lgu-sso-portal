@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { format } from "date-fns";
+import { format, subDays } from "date-fns";
 import { Loader2 } from "lucide-react";
 import { PortalStatus } from "@/components/portal/design";
 import { PortalDatePicker, PortalSelect } from "@/components/portal/selection";
@@ -79,6 +79,8 @@ export function EmployeeForm({ initial, onSave, onCancel, submitLabel, registrat
     setErrors((old) => ({ ...old, [key]: "" }));
   };
   const text = (key: keyof EmployeeFormValues) => String(form[key] ?? "");
+  const birthdayRequired = !registration && (!initial || Boolean(initial.birthday));
+  const latestBirthday = format(subDays(new Date(), 1), "yyyy-MM-dd");
 
   useEffect(() => {
     let active = true;
@@ -132,7 +134,7 @@ export function EmployeeForm({ initial, onSave, onCancel, submitLabel, registrat
     if (registration && !form.email?.trim()) problems.email = "Enter your email address.";
     if (form.first_name.trim().length < 2) problems.first_name = "Enter at least 2 characters.";
     if (form.last_name.trim().length < 2) problems.last_name = "Enter at least 2 characters.";
-    if (!form.birthday || form.birthday >= format(new Date(), "yyyy-MM-dd")) problems.birthday = "Choose a past date.";
+    if (form.birthday ? form.birthday > latestBirthday : birthdayRequired) problems.birthday = "Choose a past date.";
     if (!form.nationality?.trim()) problems.nationality = "Nationality is required.";
     for (const [key, label] of [["region", "region"], ["province", "province"], ["city", "city or municipality"], ["barangay", "barangay"]] as const) {
       if (!form[key].trim()) problems[key] = `Choose a ${label}.`;
@@ -158,7 +160,7 @@ export function EmployeeForm({ initial, onSave, onCancel, submitLabel, registrat
       <TextField id="middle_name" label="Middle name" value={text("middle_name")} onChange={(value) => set("middle_name", value)} maxLength={255} titleCase />
       <TextField id="last_name" label="Last name" value={form.last_name} onChange={(value) => set("last_name", value)} error={errors.last_name} required maxLength={255} titleCase />
       <TextField id="suffix" label="Suffix" value={text("suffix")} onChange={(value) => set("suffix", value)} maxLength={50} />
-      <Field id="birthday" label="Date of birth" error={errors.birthday}><PortalDatePicker id="birthday" label="Date of birth" value={form.birthday} max={format(new Date(), "yyyy-MM-dd")} onValueChange={(value) => set("birthday", value)} /></Field>
+      <Field id="birthday" label={birthdayRequired ? "Date of birth" : "Date of birth (optional)"} error={errors.birthday}><PortalDatePicker id="birthday" label="Date of birth" value={form.birthday} max={latestBirthday} onValueChange={(value) => set("birthday", value)} /></Field>
       <Field id="civil_status" label="Civil status" error={errors.civil_status}><PortalSelect id="civil_status" label="Civil status" value={form.civil_status} options={civilOptions} onValueChange={(value) => set("civil_status", value as EmployeeFormValues["civil_status"])} /></Field>
       <TextField id="nationality" label="Nationality" value={form.nationality} onChange={(value) => set("nationality", value)} error={errors.nationality} required maxLength={100} titleCase />
     </Section>

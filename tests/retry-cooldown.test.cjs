@@ -105,14 +105,14 @@ test('registration form keeps details and blocks duplicate requests until the de
   // Loading reference choices is unrelated to this submit-state test.
   const react = { ...h.react, useEffect() {} };
   const Form = load('components/portal/employee-form.tsx', {
-    react, 'date-fns': { format: () => '2026-10-15' }, 'lucide-react': {},
+    react, 'date-fns': { format: () => '2026-10-15', subDays: date => date }, 'lucide-react': {},
     '@/hooks/use-retry-cooldown': h.hook, '@/lib/api': client,
     '@/lib/api/psgc': { psgcApi: {} },
     '@/components/portal/design': { PortalStatus: 'PortalStatus' }, '@/components/portal/selection': {},
     '@/components/ui/button': { Button: 'Button' }, '@/components/ui/input': { Input: 'Input' },
     '@/components/ui/label': { Label: 'Label' }, '@/components/ui/textarea': { Textarea: 'Textarea' },
   }, h.globals).EmployeeForm;
-  const props = { registration: true, submitLabel: 'Create account', initial: { first_name: 'Test', last_name: 'Example', birthday: '1990-01-01', nationality: 'Filipino', email: 'local@example.test', region: 'Test Region', province: 'Test Province', city: 'Test City', barangay: 'Test Barangay' }, onSave: async values => { assert.equal(values.email, 'local@example.test'); calls++; throw new client.ApiError('Too many attempts.', 429, undefined, 60); } };
+  const props = { registration: true, submitLabel: 'Create account', initial: { first_name: 'Test', last_name: 'Example', birthday: null, nationality: 'Filipino', email: 'local@example.test', region: 'Test Region', province: 'Test Province', city: 'Test City', barangay: 'Test Barangay' }, onSave: async values => { assert.equal(values.email, 'local@example.test'); assert.equal(values.birthday, ''); calls++; throw new client.ApiError('Too many attempts.', 429, undefined, 60); } };
   let tree = h.render(() => Form(props));
   await tree.props.onSubmit({ preventDefault() {} }); await tree.props.onSubmit({ preventDefault() {} });
   tree = h.render(() => Form(props));
@@ -127,7 +127,7 @@ test('registration form keeps details and blocks duplicate requests until the de
 test('personal details format on blur and submit without changing other inputs', async () => {
   const h = harness();
   const Form = load('components/portal/employee-form.tsx', {
-    react: { ...h.react, useEffect() {} }, 'date-fns': { format: () => '2026-10-20' }, 'lucide-react': {},
+    react: { ...h.react, useEffect() {} }, 'date-fns': { format: () => '2026-10-20', subDays: date => date }, 'lucide-react': {},
     '@/hooks/use-retry-cooldown': h.hook, '@/lib/api': client, '@/lib/api/psgc': { psgcApi: {} },
     '@/components/portal/design': { PortalStatus: 'PortalStatus' }, '@/components/portal/selection': {},
     '@/components/ui/button': { Button: 'Button' }, '@/components/ui/input': { Input: 'Input' },

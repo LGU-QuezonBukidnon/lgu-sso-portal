@@ -32,8 +32,8 @@ export interface Employee {
   initials: string;
   avatar_version?: string | null;
   avatar_endpoint?: string | null;
-  birthday: string;
-  age: number;
+  birthday: string | null;
+  age: number | null;
   civil_status: "single" | "married" | "widowed" | "separated" | "divorced";
   email: string;
   username: string;
